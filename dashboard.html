@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusX - Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Razorpay SDK Integration -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <!-- EmailJS for Notifications -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Campus<span class="highlight">X</span></h2>
+            </div>
+            
+            <div class="user-role-badge" id="role-badge">Loading...</div>
+            
+            <ul class="nav-links">
+                <!-- Admin Links -->
+                <div id="admin-links" class="hidden">
+                    <li class="nav-item"><a href="#" class="nav-link active" data-target="admin-dash"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="admin-clubs"><i class="fa-solid fa-users"></i> Manage Clubs</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="admin-events"><i class="fa-solid fa-calendar-plus"></i> Manage Events</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="admin-attendance"><i class="fa-solid fa-clipboard-user"></i> Attendance</a></li>
+                </div>
+
+                <!-- Student Links -->
+                <div id="student-links" class="hidden">
+                    <li class="nav-item"><a href="#" class="nav-link active" data-target="student-dash"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="student-events"><i class="fa-solid fa-compass"></i> Discover Events</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="student-my-events"><i class="fa-solid fa-calendar-check"></i> My Events</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-target="student-certificates"><i class="fa-solid fa-certificate"></i> Certificates</a></li>
+                </div>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-wrapper">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="menu-toggle" id="menu-toggle"><i class="fa-solid fa-bars"></i></div>
+                <div style="flex-grow: 1;"></div>
+                <div class="topbar-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-initial">C</div>
+                        <span id="user-name">Loading...</span>
+                    </div>
+                    <button id="logout-btn" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                
+                <!-- ADMIN SECTIONS -->
+                <div id="admin-dash" class="section-content">
+                    <div class="section-header">
+                        <div>
+                            <h2>Admin Dashboard</h2>
+                            <p>Overview of campus activities</p>
+                        </div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                            <div class="stat-info"><h3 id="stat-total-events">0</h3><p>Total Events</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                            <div class="stat-info"><h3 id="stat-total-clubs">0</h3><p>Active Clubs</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-check-to-slot"></i></div>
+                            <div class="stat-info"><h3 id="stat-total-attendance">0</h3><p>Total Registrations</p></div>
+                        </div>
+                    </div>
+                    <div class="list-container" style="max-width: 600px;">
+                        <h3>Active Clubs Leaderboard</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:15px">Top clubs based on events hosted</p>
+                        <div id="club-leaderboard">Loading...</div>
+                    </div>
+                </div>
+
+                <div id="admin-clubs" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>Manage Clubs</h2>
+                            <p>Create and edit campus clubs</p>
+                        </div>
+                        <button class="btn-primary btn-sm" id="btn-create-club"><i class="fa-solid fa-plus"></i> New Club</button>
+                    </div>
+                    <div class="list-container" id="clubs-list">Loading...</div>
+                </div>
+
+                <div id="admin-events" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>Manage Events</h2>
+                            <p>Organize activities and track registrations</p>
+                        </div>
+                        <button class="btn-primary btn-sm" id="btn-create-event"><i class="fa-solid fa-plus"></i> New Event</button>
+                    </div>
+                    <div class="events-grid" id="admin-events-list">Loading...</div>
+                </div>
+
+                <div id="admin-attendance" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>Attendance Records</h2>
+                            <p>View attendees for recent events</p>
+                        </div>
+                    </div>
+                    <div class="form-group" style="max-width: 300px;">
+                        <select id="attendance-event-filter">
+                            <option value="">Select Event...</option>
+                        </select>
+                    </div>
+                    <div class="list-container" id="attendance-list">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-clipboard-user"></i>
+                            <p>Select an event to view attendance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT SECTIONS -->
+                <div id="student-dash" class="section-content hidden">
+                    <div class="growth-section">
+                        <div>
+                            <h2 class="growth-score"><span id="growth-score">0</span> <span style="font-size: 1.2rem; opacity: 0.8">Credits</span></h2>
+                            <p>Total Credits Earned</p>
+                        </div>
+                        <div style="display: flex; gap: 30px; text-align: right;">
+                            <div>
+                                <h3 id="stat-student-regs" style="font-size: 1.8rem; margin: 0; line-height: 1;">0</h3>
+                                <p style="opacity: 0.8; font-size: 0.85rem; margin: 0;">Registered</p>
+                            </div>
+                            <div>
+                                <h3 id="stat-student-atts" style="font-size: 1.8rem; margin: 0; line-height: 1;">0</h3>
+                                <p style="opacity: 0.8; font-size: 0.85rem; margin: 0;">Attended</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-header">
+                        <div>
+                            <h2>AI Recommended For You</h2>
+                            <p>Events based on your participation history <span class="ai-badge"><i class="fa-solid fa-bolt"></i> AI Curated</span></p>
+                        </div>
+                    </div>
+                    <div class="events-grid" id="recommended-events">Loading recommendations...</div>
+                </div>
+
+                <div id="student-events" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>Discover Events</h2>
+                            <p>Find and join campus activities</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="filter-club" class="btn-outline">
+                                <option value="">All Clubs</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="events-grid" id="student-events-list">Loading events...</div>
+                </div>
+
+                <div id="student-my-events" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>My Registrations</h2>
+                            <p>Events you are attending</p>
+                        </div>
+                        <button class="btn-primary btn-sm" id="btn-scan-qr"><i class="fa-solid fa-qrcode"></i> Scan QR to Mark Attendance</button>
+                    </div>
+                    <div class="events-grid" id="my-events-list">Loading your events...</div>
+                </div>
+
+                <div id="student-certificates" class="section-content hidden">
+                    <div class="section-header">
+                        <div>
+                            <h2>My Certificates</h2>
+                            <p>Download certificates for attended events</p>
+                        </div>
+                    </div>
+                    <div class="list-container" id="certificates-list">Loading certificates...</div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Club Modal -->
+    <div class="modal" id="modal-club">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal"></i>
+            <h3>Create New Club</h3>
+            <form id="form-club" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Club Name</label>
+                    <input type="text" id="club-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="club-desc" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Save Club</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div class="modal" id="modal-event">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal"></i>
+            <h3>Create New Event</h3>
+            <form id="form-event" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" id="event-title" required>
+                </div>
+                <div class="form-group">
+                    <label>Hosting Club</label>
+                    <select id="event-club" required></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="event-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Participants</label>
+                        <input type="number" id="event-max" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Registration Fee (₹) [0 = Free]</label>
+                        <input type="number" id="event-fee" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Credits Offered</label>
+                        <select id="event-credits">
+                            <option value="1">1 Credit</option>
+                            <option value="2" selected>2 Credits</option>
+                            <option value="3">3 Credits</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="event-desc" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Create Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Display Modal -->
+    <div class="modal" id="modal-qr">
+        <div class="modal-content" style="text-align: center;">
+            <i class="fa-solid fa-xmark close-modal"></i>
+            <h3 style="margin-bottom: 20px;" id="qr-event-title">Event QR Code</h3>
+            <p>Students can scan this to mark their attendance.</p>
+            <div id="qr-container"></div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px;">ID: <span id="qr-event-id"></span></p>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div class="modal" id="modal-scan">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal"></i>
+            <h3 style="margin-bottom: 20px;">Scan Attendance QR</h3>
+            <div id="reader"></div>
+            <button class="btn-outline" style="width: 100%; margin-top: 15px;" id="btn-stop-scan">Cancel Scan</button>
+        </div>
+    </div>
+
+    <!-- Registration & Payment Modal -->
+    <div class="modal" id="modal-payment">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal"></i>
+            <h3>Event Registration</h3>
+            <p id="payment-event-title" style="color:var(--primary); font-weight:600; margin-bottom:15px;"></p>
+            <form id="form-payment">
+                <input type="hidden" id="pay-event-id">
+                <input type="hidden" id="pay-event-fee">
+                
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="pay-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Register Number (RegNo)</label>
+                    <input type="text" id="pay-regno" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="pay-phone" required pattern="[0-9]{10}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="pay-email" required>
+                    </div>
+                </div>
+                
+                <div id="payment-summary" style="background:#f1f5f9; padding:15px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+                    <span>Total Amount:</span>
+                    <strong style="font-size:1.2rem; color:var(--text-primary)" id="pay-amount-display">₹0</strong>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="btn-proceed-pay">Register via Razorpay <i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+            
+            <!-- Hackathon Sim Button -->
+            <button id="btn-sim-pay" class="btn-outline hidden" style="width:100%; margin-top:10px;"><i class="fa-solid fa-check"></i> Simulate Payment Success</button>
+        </div>
+    </div>
+
+    <!-- Core App Logic -->
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "campusx",
+  "version": "1.0.0",
+  "description": "CampusX Hackathon MVP",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}
