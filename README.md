@@ -1,13 +1,13 @@
-# CampusX - AI-Powered Digital Campus Activities Platform
+# CampusY - Full-Stack Digital Campus Activities Platform
 
 A full-stack MVC hackathon project designed for managing campus clubs, events, student registrations, and secure QR-based attendance with role-based access.
 
 ## Features Built
 - **Role-Based Auth**: Admin vs Student Dashboards.
-- **Smart Features**: Mock AI recommendations based on user participation, Growth Score (XP), and Club Leaderboards.
+- **Smart Features**: Activity-based event recommendations based on user participation, Growth Score (XP), and Club Leaderboards.
 - **Admin Specifics**: Create clubs, create events, generate QR codes for attendance, detailed analytics.
 - **Student Specifics**: Filter events, register for events, scan QR using camera to track attendance, download auto-generated PDF certificates.
-- **Built-In Fallback**: If Firebase is not configured, the app seamlessly falls back to a mocked `LocalStorage MVP Mode` where data persists beautifully so your demo works perfectly out of the box.
+- **Built-In Fallback**: If Firebase is not configured, the app seamlessly falls back to an offline-first `LocalStorage MVP Mode` where data persists smoothly so your demo works out of the box.
 
 ## 🛠️ Tech Stack Used
 ### Frontend Architecture
@@ -33,14 +33,14 @@ A full-stack MVC hackathon project designed for managing campus clubs, events, s
 
 ## 🚀 How to Run the App Instantly (MVP Mode)
 
-You can run this app **without any backend setup** using the built-in Dummy Fallback feature.
+You can run this app **without any backend setup** using the built-in Offline Fallback feature.
 
 1. Navigate to the folder containing these files.
 2. If you use VS Code, install the extension **"Live Server"**, right-click `index.html`, and select **Open with Live Server**.
 3. *Alternatively*, simply double-click `index.html` to open it in Chrome/Edge.
-4. From the Signup screen, create a pair of dummy accounts:
-   - One as "**Administrator**" (e.g., admin@campus.x)
-   - One as "**Student**" (e.g., student@campus.x)
+4. From the Signup screen, create a pair of test accounts:
+   - One as "**Administrator**" (e.g., admin@campus.y)
+   - One as "**Student**" (e.g., student@campus.y)
 5. Explore the dashboards! All data is saved directly in your browser's local storage.
 
 ---
@@ -51,7 +51,7 @@ To connect this app to a live Firebase database instead of local storage:
 
 ### 1. Create a Firebase Project
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
-2. Click **Add project** and name it `CampusX`.
+2. Click **Add project** and name it `CampusY`.
 3. Disable Google Analytics (you don't need it for the hackathon).
 4. Click **Create project**.
 
@@ -69,14 +69,14 @@ To connect this app to a live Firebase database instead of local storage:
 ### 4. Get the Firebase Config
 1. Go to **Project Settings** (click the gear icon ⚙️ next to "Project Overview" in the top left).
 2. Scroll down to **Your apps** and click the **Web icon (`</>`)**.
-3. Name your app `CampusX Web` and click **Register app**.
+3. Name your app `CampusY Web` and click **Register app**.
 4. You will see a `firebaseConfig` object that looks like this:
    ```javascript
    const firebaseConfig = {
      apiKey: "AIzaSyDaP...",
-     authDomain: "campusx-123.firebaseapp.com",
-     projectId: "campusx-123",
-     storageBucket: "campusx-123.appspot.com",
+     authDomain: "campusy-123.firebaseapp.com",
+     projectId: "campusy-123",
+     storageBucket: "campusy-123.appspot.com",
      messagingSenderId: "1234567890",
      appId: "1:123456:web:abcd123"
    };
@@ -96,3 +96,7 @@ To connect this app to a live Firebase database instead of local storage:
 - `dashboard.html` - Dual-role Admin & Student Interface
 - `style.css` - Premium Maroon UI Theme & Animations
 - `script.js` - Firebase Logic, UI Handlers, QR Scanner, PDF Generation, and Offline Fallback.
+- `server.js` - Lightweight Zero-Dependency Node.js Local Server
+
+## Author
+- **Chamala Jagadeeswara Reddy** — B.Tech CSE (AI & ML), Kalasalingam University
